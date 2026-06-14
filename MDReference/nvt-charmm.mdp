@@ -1,0 +1,51 @@
+; nvt-charmm.mdp
+; 用途：NVT 平衡，在固定粒子数、体积、温度下让体系先稳定升温/稳温
+
+title                   = CHARMM NVT equilibration ; 任务标题，仅用于标识
+define                  = -DPOSRES                 ; 启用位置限制，通常先固定溶质重原子
+
+; 积分与运行长度
+integrator              = md                       ; 常规分子动力学积分器
+dt                      = 0.002                    ; 时间步长 2 fs
+nsteps                  = 25000                    ; 总步数 25000，对应 50 ps
+
+; 输出控制
+nstenergy               = 500                      ; 每 500 步输出一次能量
+nstxout                 = 500                      ; 每 500 步输出一次坐标
+nstvout                 = 500                      ; 每 500 步输出一次速度
+nstfout                 = 500                      ; 每 500 步输出一次受力
+nstlist                 = 10                       ; 每 10 步更新一次邻居表
+
+; 周期性边界条件
+pbc                     = xyz                      ; 三个方向都采用周期性边界
+
+; 温度耦合
+tcoupl                  = V-rescale                ; 稳定且常用的温度耦合算法
+tc-grps                 = system                   ; 整个系统作为一个温控组
+tau_t                   = 1.0                      ; 温度耦合时间常数，单位 ps
+ref_t                   = 313                      ; 目标温度，单位 K
+
+; NVT 阶段不做压强耦合
+pcoupl                  = no                       ; 不调节盒子体积
+
+; 初始速度生成
+gen_vel                 = yes                      ; 为 NVT 新生成初始速度
+gen_seed                = -1                       ; 随机种子，-1 表示自动生成
+gen_temp                = 313.5                    ; 生成速度时采用的温度，单位 K
+
+; 约束与非键相互作用
+constraints             = h-bonds                  ; 约束含氢键长，支持 2 fs 步长
+cutoff-scheme           = Verlet                   ; GROMACS 推荐的截断方案
+rlist                   = 1.2                      ; 邻居表截断半径，单位 nm
+coulombtype             = PME                      ; 长程静电使用 PME
+rcoulomb                = 1.2                      ; 静电实空间截断半径，单位 nm
+vdwtype                 = cutoff                   ; 范德华作用采用截断形式
+vdw-modifier            = Force-switch             ; CHARMM 常用的范德华修正方式
+rvdw_switch             = 1.0                      ; 从 1.0 nm 开始平滑切换
+rvdw                    = 1.2                      ; 范德华截断半径，单位 nm
+fourierspacing          = 0.15                     ; PME 网格间距，单位 nm
+DispCorr                = no                       ; CHARMM 力场通常不加长程色散校正
+
+; 续跑与质心运动处理
+continuation            = no                       ; 从新模拟开始，不延续旧约束历史
+comm-mode               = Linear                   ; 去除系统整体线性平动

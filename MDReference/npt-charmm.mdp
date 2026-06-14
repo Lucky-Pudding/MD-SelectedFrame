@@ -1,0 +1,42 @@
+; npt-charmm.mdp
+; 用途：NPT 平衡，在固定粒子数、压强、温度下让体系密度和盒子体积稳定下来
+
+title                   = CHARMM NPT equilibration ; 任务标题，仅用于标识
+define                  = -DPOSRES                 ; 继续启用位置限制，避免结构在早期漂移过大
+
+; 积分与运行长度
+integrator              = md                       ; 常规分子动力学积分器
+dt                      = 0.002                    ; 时间步长 2 fs
+nsteps                  = 25000                    ; 总步数 25000，对应 50 ps
+nstenergy               = 500                      ; 每 500 步输出一次能量
+
+; 周期性边界与续跑设置
+pbc                     = xyz                      ; 三个方向都采用周期性边界
+continuation            = yes                      ; 从前一步接续，保留约束相关历史
+
+; 压强耦合
+pcoupl                  = C-rescale                ; 使用 C-rescale 压强耦合
+pcoupltype              = isotropic                ; 各方向等比例缩放盒子
+tau_p                   = 5.0                      ; 压强耦合时间常数，单位 ps
+ref_p                   = 1.0                      ; 目标压强 1 bar
+compressibility         = 4.5e-5                   ; 水体系常用压缩率，单位 bar^-1
+refcoord_scaling        = com                      ; 位置限制参考坐标随质心缩放
+
+; 温度耦合
+tcoupl                  = V-rescale                ; 温度控制算法
+tc-grps                 = system                   ; 整个系统作为一个温控组
+tau_t                   = 1.0                      ; 温度耦合时间常数，单位 ps
+ref_t                   = 313                      ; 目标温度，单位 K
+
+; 约束与非键相互作用
+constraints             = h-bonds                  ; 约束含氢键长，支持 2 fs 步长
+cutoff-scheme           = Verlet                   ; GROMACS 推荐的截断方案
+rlist                   = 1.2                      ; 邻居表截断半径，单位 nm
+coulombtype             = PME                      ; 长程静电使用 PME
+rcoulomb                = 1.2                      ; 静电实空间截断半径，单位 nm
+vdwtype                 = cutoff                   ; 范德华作用采用截断形式
+vdw-modifier            = Force-switch             ; CHARMM 常配合 Force-switch
+rvdw_switch             = 1.0                      ; 从 1.0 nm 开始平滑切换
+rvdw                    = 1.2                      ; 范德华截断半径，单位 nm
+fourierspacing          = 0.15                     ; PME 网格间距，单位 nm
+DispCorr                = no                       ; CHARMM 力场通常不做色散长程修正

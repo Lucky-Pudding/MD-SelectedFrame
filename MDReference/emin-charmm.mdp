@@ -1,0 +1,21 @@
+; emin-charmm.mdp
+; 用途：能量最小化，消除坏接触和过大的局部作用力
+
+title                   = CHARMM steepest descent energy minimisation ; 任务标题，仅用于标识
+
+; 最小化控制
+integrator              = steep                   ; 最速下降法，最常用的初始最小化算法
+emtol                   = 1000.0                  ; 当最大受力小于该值时停止，单位 kJ/mol/nm
+nsteps                  = 50000                   ; 最多最小化 50000 步
+nstenergy               = 500                     ; 每 500 步输出一次能量信息
+
+; 非键相互作用参数
+cutoff-scheme           = Verlet                  ; GROMACS 推荐的邻居表与截断方案
+coulombtype             = PME                     ; 长程静电相互作用使用 PME
+rcoulomb                = 1.2                     ; 静电实空间截断半径，单位 nm
+vdwtype                 = cutoff                  ; 范德华相互作用采用截断形式
+vdw-modifier            = Force-switch            ; CHARMM 常配合 Force-switch 使用
+rvdw_switch             = 1.0                     ; 从 1.0 nm 开始平滑切换范德华力
+rvdw                    = 1.2                     ; 范德华截断半径，单位 nm
+rlist                   = 1.2                     ; 邻居表截断半径，通常与主截断一致
+pbc                     = xyz                     ; 三个方向都采用周期性边界条件

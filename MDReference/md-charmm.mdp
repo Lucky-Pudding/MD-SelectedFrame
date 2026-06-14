@@ -1,0 +1,48 @@
+; md-charmm.mdp
+; 用途：正式生产模拟，采样体系的真实动力学行为
+
+title                   = CHARMM Production run    ; 任务标题，仅用于标识
+
+; 积分与运行长度
+integrator              = md                       ; 常规分子动力学积分器
+dt                      = 0.002                    ; 时间步长 2 fs
+nsteps                  = 25000000                 ; 总步数 25000000，对应 50 ns
+
+; 周期性边界与续跑设置
+pbc                     = xyz                      ; 三个方向都采用周期性边界
+continuation            = yes                      ; 从平衡阶段继续跑
+
+; 输出控制
+nstxout                 = 0                        ; 不输出未压缩坐标，节省空间
+nstvout                 = 0                        ; 不输出速度，节省空间
+nstfout                 = 0                        ; 不输出受力，节省空间
+nstlog                  = 1000                     ; 每 1000 步写一次日志
+nstenergy               = 500                      ; 每 500 步写一次能量
+nstxout-compressed      = 25000                    ; 每 25000 步写一次压缩轨迹
+
+; 压强耦合
+pcoupl                  = C-rescale                ; 使用 C-rescale 压强耦合
+pcoupltype              = isotropic                ; 各方向等比例缩放盒子
+tau_p                   = 5.0                      ; 压强耦合时间常数，单位 ps
+ref_p                   = 1.0                      ; 目标压强 1 bar
+compressibility         = 4.5e-5                   ; 水体系常用压缩率，单位 bar^-1
+refcoord_scaling        = com                      ; 若有位置限制，参考坐标按质心缩放
+
+; 温度耦合
+tcoupl                  = V-rescale                ; 使用稳定的温度耦合算法
+tc-grps                 = system                   ; 整个系统作为一个温控组
+tau_t                   = 1.0                      ; 温度耦合时间常数，单位 ps
+ref_t                   = 313                      ; 目标温度，单位 K
+
+; 约束与非键相互作用
+constraints             = h-bonds                  ; 约束含氢键长，支持 2 fs 步长
+cutoff-scheme           = Verlet                   ; GROMACS 推荐的截断方案
+rlist                   = 1.2                      ; 邻居表截断半径，单位 nm
+coulombtype             = PME                      ; 长程静电使用 PME
+rcoulomb                = 1.2                      ; 静电实空间截断半径，单位 nm
+vdwtype                 = cutoff                   ; 范德华作用采用截断形式
+vdw-modifier            = Force-switch             ; CHARMM 常配合 Force-switch
+rvdw_switch             = 1.0                      ; 从 1.0 nm 开始平滑切换
+rvdw                    = 1.2                      ; 范德华截断半径，单位 nm
+fourierspacing          = 0.15                     ; PME 网格间距，单位 nm
+DispCorr                = no                       ; CHARMM 力场通常不做色散长程修正

@@ -1,0 +1,13 @@
+[ moleculetype ]
+; Name            nrexcl
+O2         1
+
+[ atoms ]
+; nr  type    resnr  resid  atom  cgnr  charge    mass
+1     OM     1      O2     O1    1     0.000     15.9994
+2     OM     1      O2     O2    1     0.000     15.9994
+
+[ bonds ]
+; ai  aj  funct  length  force.c.
+1     2   1      0.121   570000
+

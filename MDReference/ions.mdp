@@ -1,0 +1,28 @@
+; ions.mdp
+; 用途：只用于先执行 grompp 生成 .tpr，然后交给 genion 替换水分子来加离子
+; 说明：这不是正式的能量最小化、平衡或生产模拟参数文件
+; 对于“只是简单加一下离子”的场景，通常仍然建议保留这个文件
+; 原因：genion 一般需要一个由 grompp 生成的 .tpr，而 .tpr 需要一个最基本的 .mdp
+
+title                   = Ion generation input    ; 这个任务的标题，仅用于标识
+
+; 最小化风格设置：只要能稳定生成用于 genion 的 .tpr 即可
+integrator              = steep                   ; 最速下降法，简单稳妥
+nsteps                  = 5000                    ; 最多迭代 5000 步，主要是占位用途
+emtol                   = 1000.0                  ; 收敛阈值，要求不高即可
+
+; 邻居表与截断半径
+cutoff-scheme           = Verlet                  ; GROMACS 推荐的邻居表方案
+nstlist                 = 10                      ; 每 10 步更新一次邻居表
+rlist                   = 1.2                     ; 邻居表截断半径，单位 nm
+
+; 非键相互作用参数：与 CHARMM 体系保持兼容
+coulombtype             = PME                     ; 长程静电使用 PME
+rcoulomb                = 1.2                     ; 静电实空间截断半径，单位 nm
+vdwtype                 = cutoff                  ; 范德华相互作用使用截断
+vdw-modifier            = Force-switch            ; CHARMM 常用的力切换修正
+rvdw_switch             = 1.0                     ; 从 1.0 nm 开始平滑切换
+rvdw                    = 1.2                     ; 范德华截断半径，单位 nm
+
+; 周期性边界条件
+pbc                     = xyz                     ; 在 x/y/z 三个方向都使用周期性边界
